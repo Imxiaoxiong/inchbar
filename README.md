@@ -48,8 +48,8 @@
 ```bash
 git clone https://github.com/Imxiaoxiong/inchbar.git
 cd inchbar
-bash check.sh
-bash build.sh
+bash Scripts/check.sh
+bash Scripts/build.sh
 open build/InchBar.app
 ```
 
@@ -76,7 +76,7 @@ open build/InchBar.app
 <details>
 <summary><b>进阶配置：AI 额度监控（可选 CodexBarCLI）</b></summary>
 
-不安装任何外部组件即可正常编译和使用上述全部核心功能。如果你希望在「AI 中心」查看 AI 服务额度，可从 [CodexBar](https://github.com/steipete/CodexBar/releases) 下载 0.85.0 版 CLI，将以下文件放入 `~/.local/opt/codexbar-cli/` 后重新运行 `bash build.sh`：
+不安装任何外部组件即可正常编译和使用上述全部核心功能。如果你希望在「AI 中心」查看 AI 服务额度，可从 [CodexBar](https://github.com/steipete/CodexBar/releases) 下载 0.85.0 版 CLI，将以下文件放入 `~/.local/opt/codexbar-cli/` 后重新运行 `bash Scripts/build.sh`：
 
 ```text
 codexbar-cli/
@@ -88,7 +88,7 @@ codexbar-cli/
 
 也可以通过环境变量指定自定义路径：
 ```bash
-CODEXBAR_CLI_DIR="$HOME/Tools/codexbar-cli" bash build.sh
+CODEXBAR_CLI_DIR="$HOME/Tools/codexbar-cli" bash Scripts/build.sh
 ```
 </details>
 
@@ -118,8 +118,8 @@ Download `InchBar-1.0.0-arm64.dmg` from [Releases](https://github.com/Imxiaoxion
 ```bash
 git clone https://github.com/Imxiaoxiong/inchbar.git
 cd inchbar
-bash check.sh
-bash build.sh
+bash Scripts/check.sh
+bash Scripts/build.sh
 open build/InchBar.app
 ```
 
@@ -128,7 +128,7 @@ Override the default identifier `io.github.imxiaoxiong.inchbar` with `INCHBAR_BU
 <details>
 <summary><b>Optional add-on: AI quota monitoring (CodexBarCLI)</b></summary>
 
-Core features build and run with zero external dependencies. To enable AI quota tracking, place a trusted [CodexBar](https://github.com/steipete/CodexBar/releases) 0.85.0 helper (`CodexBarCLI`, `CodexBar_CodexBarCore.bundle/`, `THIRD_PARTY_NOTICES`, and `VERSION`) in `~/.local/opt/codexbar-cli/` (or set `CODEXBAR_CLI_DIR`) and rebuild with `bash build.sh`.
+Core features build and run with zero external dependencies. To enable AI quota tracking, place a trusted [CodexBar](https://github.com/steipete/CodexBar/releases) 0.85.0 helper (`CodexBarCLI`, `CodexBar_CodexBarCore.bundle/`, `THIRD_PARTY_NOTICES`, and `VERSION`) in `~/.local/opt/codexbar-cli/` (or set `CODEXBAR_CLI_DIR`) and rebuild with `bash Scripts/build.sh`.
 </details>
 
 ### Privacy & License

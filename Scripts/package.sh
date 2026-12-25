@@ -1,10 +1,10 @@
 #!/bin/bash
 # Build a local drag-install DMG, then verify the embedded application read-only.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 work="${1:?请指定独立的打包目录}"
 app="build/InchBar.app"
-bash verify-identity.sh "$app"
+bash Scripts/verify-identity.sh "$app"
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 base="InchBar-$version-arm64"

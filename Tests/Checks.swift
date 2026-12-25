@@ -64,7 +64,7 @@ import Carbon.HIToolbox
       precondition(ServiceStatus.classify("workbuddy session").reason.contains("浏览器"))
       for file in ["App", "Capture", "Dimming", "Brightness", "QuotaPanel", "ServiceStatus", "Personal", "Controls",
                    "Panel", "Console", "Home", "Resources", "Monitor"] {
-        let source = try String(contentsOfFile: file + ".swift", encoding: .utf8)
+        let source = try String(contentsOfFile: "Sources/" + file + ".swift", encoding: .utf8)
         for line in source.components(separatedBy: .newlines) {
           let code = line.trimmingCharacters(in: .whitespaces)
           if file == "Brightness" && (code.hasPrefix("static let binary = ")

@@ -1,6 +1,6 @@
 import AppKit
 
-// swiftc Glyph.swift Tests/MenuSymbols.swift -o build/symbols && build/symbols
+// swiftc Sources/Glyph.swift Tests/MenuSymbols.swift -o build/symbols && build/symbols
 @main enum MenuSymbols {
   static func main() throws {
     let styles = Glyph.Style.choices
