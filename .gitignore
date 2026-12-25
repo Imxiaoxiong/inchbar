@@ -1,0 +1,29 @@
+# macOS and Xcode
+.DS_Store
+xcuserdata/
+*.xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xccheckout
+
+# Local builds and packages
+build/
+releases/
+.build/
+.swiftpm/
+*.app/
+*.dSYM/
+*.dmg
+*.o
+__pycache__/
+*.pyc
+
+# Local configuration, signing and runtime data
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+*.sqlite*
+*.log
