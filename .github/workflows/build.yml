@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show environment
+        run: |
+          sw_vers
+          xcodebuild -version || true
+          swift --version
+          python3 --version
+
+      - name: Run isolated checks
+        run: bash check.sh
+
+      - name: Build app without optional CodexBarCLI
+        env:
+          CODEXBAR_CLI_DIR: ""
+        run: |
+          bash build.sh
+          codesign --verify --strict --deep build/InchBar.app
+          test ! -e build/InchBar.app/Contents/Helpers/CodexBarCLI
+          test -x build/InchBar.app/Contents/Helpers/m1ddc
