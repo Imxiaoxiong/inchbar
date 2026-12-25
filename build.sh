@@ -21,8 +21,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleName</key><string>$name</string>
 <key>CFBundleDisplayName</key><string>$name</string>
 <key>CFBundleExecutable</key><string>InchBar</string>
-<key>CFBundleVersion</key><string>27</string>
-<key>CFBundleShortVersionString</key><string>2.16.6</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
@@ -39,9 +39,9 @@ python3 pack_icon.py "build/$name.iconset" "$resources/AppIcon.icns"
 clang -fmodules -fmodules-cache-path="$cache" -I Vendor/m1ddc/headers Vendor/m1ddc/sources/*.m -framework CoreDisplay -o "$helpers/m1ddc"
 codesign --force -s - "$helpers/m1ddc"
 cp Vendor/m1ddc/LICENSE "$resources/m1ddc-LICENSE"
-quota="${CODEXBAR_CLI_DIR:-$HOME/.local/opt/codexbar-cli}"
+quota="${CODEXBAR_CLI_DIR-$HOME/.local/opt/codexbar-cli}"
 catalog="build/$name-services.swift"
-if [[ -n "${CODEXBAR_CLI_DIR:-}" || -x "$quota/CodexBarCLI" ]]; then
+if [[ -n "$quota" && -x "$quota/CodexBarCLI" ]]; then
   cp Vendor/CodexBar-LICENSE "$resources/"
   test "$(cat "$quota/VERSION")" = 0.85.0 || test "$(cat "$quota/VERSION")" = v0.85.0
   cp "$quota/CodexBarCLI" "$helpers/"

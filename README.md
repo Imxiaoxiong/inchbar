@@ -1,57 +1,98 @@
 # InchBar · 方寸
 
-[English](#english) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
+**一个轻量原生的 macOS 菜单栏工具，把最常用的系统监测与桌面效率工具收进方寸之间。**
 
-方寸是一款中文界面的 macOS 菜单栏工具。点开菜单栏图标，就能查看哪些应用正在写入磁盘、调节多台显示器的亮度，或直接开始截图。
+[English](#english) · [下载 v1.0.0](https://github.com/Imxiaoxiong/inchbar/releases) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
 
-## 功能
+![macOS 15.2+](https://img.shields.io/badge/macOS-15.2%2B-black?logo=apple)
+![Apple Silicon](https://img.shields.io/badge/Apple_Silicon-arm64-0a7a70)
+![MIT License](https://img.shields.io/badge/License-MIT-blue)
+[![Build](https://github.com/Imxiaoxiong/inchbar/actions/workflows/build.yml/badge.svg)](https://github.com/Imxiaoxiong/inchbar/actions/workflows/build.yml)
 
-- **SSD 与系统资源**　查看可用容量、温度、寿命估算、应用写入排行与历史趋势，跟踪 CPU、内存、交换空间和网络速率。进程写入可能跨磁盘，短时或受保护的进程可能缺失。
-- **多屏亮度**　支持内建屏幕和兼容 DDC/CI 的外接显示器。部分转接器、扩展坞或显示器会限制硬件调节。
-- **截图与识字**　按 ⌥A 框选区域，或从工具页选择窗口、全屏和滚动长截图。支持标注、打码、贴图及本地 OCR。
-- **AI 额度（可选）**　查看服务余额与重置时间，置顶额度池，设置低额度提醒。
-- **快捷工具**　定时或持续保持亮屏，临时隐藏桌面图标，自定义快捷键和概览卡片。
+---
 
-## 环境与编译
+## 为什么选择 InchBar？
 
-建议使用 Apple 芯片 Mac、macOS 15.2 或更高版本、与系统匹配的 Xcode 命令行工具和 Python 3。截图接口需要 macOS 15.2。内置 SSD 的健康读数取决于硬件与系统权限。
+1. **一个菜单栏，顶替 4–5 个常驻工具**
+   把 SSD 写入监控、系统资源、外接屏亮度、截图/标注/打码/贴图/OCR、保持亮屏和隐藏桌面整合进一个纯原生 Swift/AppKit 菜单栏应用，告别臃肿的多进程全家桶。
+2. **抓得到“谁在悄悄写烂你的 SSD”**
+   不止看剩余空间和 SMART 总量，而是按分钟归因到具体 App 与进程，搭配温度、寿命估算、24 小时写入趋势和异常提醒。
+3. **外接屏调光到真全黑（0%）且平滑不闪**
+   在 Apple Silicon 上通过 DDC/CI 直接控制外接显示器硬件亮度，20% 以下无缝衔接软件调暗遮罩；可随时按 `⌃⌥⌘B` 一键恢复。
+4. **纯本地、零账号、隐私可控**
+   系统监控、SQLite 历史记录和 Vision 本地 OCR 全部在本机完成，无需登录、不上传遥测；截图打码后导出的图像与 OCR 结果均不可还原原内容。
 
-~~~
+---
+
+## 界面预览
+
+| 概览（快捷开关 / 亮度 / 系统三环） | SSD 健康与写入排行 | 工具（截图 / 亮屏 / 显示器） |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/overview.png" width="260" alt="概览" /> | <img src="docs/screenshots/ssd.png" width="260" alt="SSD" /> | <img src="docs/screenshots/tools.png" width="260" alt="工具" /> |
+
+---
+
+## 快速安装
+
+### 方式一：下载 Release（推荐）
+前往 [Releases](https://github.com/Imxiaoxiong/inchbar/releases) 下载 `InchBar-1.0.0-arm64.dmg`，拖入「应用程序」即可使用。
+
+> 本项目目前采用本地 ad-hoc 签名（未经过 Apple 公证）。首次打开时若系统提示“无法验证开发者”，请右键点击 `InchBar.app` →「打开」，或在终端执行一次：
+> ```bash
+> xattr -cr /Applications/InchBar.app
+> ```
+
+### 方式二：从源码编译
+环境要求：Apple Silicon Mac、macOS 15.2+、Xcode Command Line Tools、Python 3。
+
+```bash
 git clone https://github.com/Imxiaoxiong/inchbar.git
 cd inchbar
 bash check.sh
 bash build.sh
-codesign --verify --strict --deep build/InchBar.app
 open build/InchBar.app
-~~~
+```
 
-构建脚本会重新生成应用包，并编译仓库内的 m1ddc。默认标识符为 `io.github.imxiaoxiong.inchbar`，使用本地 ad-hoc 签名。可通过 `INCHBAR_BUNDLE_ID` 覆盖标识符，通过 `INCHBAR_SIGN_IDENTITY` 选择钥匙串中的签名身份。更换签名或标识符后，macOS 可能要求重新授权。构建不包含公证。
+- 默认 Bundle ID：`io.github.imxiaoxiong.inchbar`（可通过 `INCHBAR_BUNDLE_ID` 覆盖）。
+- 默认使用 ad-hoc 签名（可通过 `INCHBAR_SIGN_IDENTITY` 指定钥匙串证书）。更换签名或标识符后，macOS 可能要求重新授予屏幕录制权限。
 
-## 可选的 CodexBarCLI
+---
 
-不安装组件也能编译，额度页会提示“未安装 CodexBarCLI”。如需额度监控，请从 [CodexBar](https://github.com/steipete/CodexBar/releases) 准备可信的 0.85.0 版 CLI 发行文件。构建会执行该程序读取服务清单。将以下文件放在同一目录，保留可执行权限和资源结构。
+## 核心功能
 
-~~~
+- **SSD 与系统资源**：查看寿命估算、温度、可用空间、累计写入、小时趋势与进程写入排行；同步监控 CPU、内存估算、交换空间和网络速率。
+- **多屏亮度调节**：内建屏幕原生调节，外接屏幕支持 DDC/CI（内建 `m1ddc`），低亮区平滑衔接软件调暗。部分扩展坞/转接器可能限制 DDC 控制。
+- **截图、打码与 OCR**：支持区域（默认 `⌥A`）、窗口、全屏与滚动长截图；内置标注、打码、贴图与本地文字识别。
+- **快捷效率工具**：持续或定时保持亮屏、临时隐藏桌面图标、自定义快捷键与概览卡片布局。
+
+---
+
+## 权限与隐私
+
+- **屏幕录制**：仅在使用截图/长截图时需要，在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」授权。
+- **通知与登录项**：用于磁盘/写入异常提醒及开机自启，均可在应用设置中随时关闭。
+- **数据位置**：监控分钟历史与最近 500 条异常保存在 `~/Library/Application Support/InchBar/history.sqlite`（最多保留 30 天），不向外发送。
+
+<details>
+<summary><b>进阶配置：AI 额度监控（可选 CodexBarCLI）</b></summary>
+
+不安装任何外部组件即可正常编译和使用上述全部核心功能。如果你希望在「AI 中心」查看 AI 服务额度，可从 [CodexBar](https://github.com/steipete/CodexBar/releases) 下载 0.85.0 版 CLI，将以下文件放入 `~/.local/opt/codexbar-cli/` 后重新运行 `bash build.sh`：
+
+```text
 codexbar-cli/
 ├── CodexBarCLI
 ├── CodexBar_CodexBarCore.bundle/
 ├── THIRD_PARTY_NOTICES
-└── VERSION
-~~~
+└── VERSION          # 内容为 0.85.0 或 v0.85.0
+```
 
-`VERSION` 内容为 `0.85.0` 或 `v0.85.0`。脚本默认查找 `~/.local/opt/codexbar-cli`，也可指定其他目录重新编译。
-
-~~~bash
+也可以通过环境变量指定自定义路径：
+```bash
 CODEXBAR_CLI_DIR="$HOME/Tools/codexbar-cli" bash build.sh
-~~~
+```
+</details>
 
-在「AI 中心 → 管理服务」选择服务。可用额度取决于相应服务的登录状态和接口支持。自动化检查使用模拟数据，无需登录账号。
-
-## 权限与隐私
-
-- 截图时在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」允许 InchBar，按系统提示重启应用。通知用于阈值提醒。首次运行会尝试注册登录项，可在方寸设置中关闭。
-- 监控与 OCR 在本机完成。写入记录可能包含进程名和项目名，保存在 `~/Library/Application Support/InchBar/history.sqlite`，分钟历史最多 30 天，异常记录最多 500 条。查看进程详情时会读取打开的文件路径。长截图会临时写入图像分片。
-- 配置和额度历史保存在本机偏好设置中。包含 CLI 的构建可导入 CodexBar 已启用的服务，并使用已有授权向服务商查询额度。分享诊断或截图前请遮盖账号、路径和其他敏感内容。
+---
 
 ## 协议
 
@@ -61,49 +102,35 @@ CODEXBAR_CLI_DIR="$HOME/Tools/codexbar-cli" bash build.sh
 
 ## English
 
-InchBar is a macOS menu bar utility with a Chinese interface. Open the panel to see which apps are writing to disk, adjust display brightness, or start a screenshot.
+**A lightweight native macOS menu bar utility that combines SSD write attribution, system metrics, multi-display brightness, screenshots, OCR, and quick desktop tools in one app.**
 
-### Features
+### Why InchBar?
 
-- Track SSD free space, temperature, estimated wear, write rankings and trends alongside CPU, memory, swap and network activity. Process totals can span volumes and miss short-lived or protected processes.
-- Adjust built-in and compatible DDC/CI displays. Some adapters, docks and displays limit hardware control.
-- Press ⌥A to select an area, or capture a window, display or scrolling region. Annotate, redact, pin and recognize text locally.
-- Optionally monitor AI quotas, pin usage pools and receive low-quota alerts.
-- Keep the display awake, hide desktop icons and customize shortcuts and overview cards.
+1. **One menu bar app instead of 4–5 background utilities** — Pure Swift/AppKit, combining SSD monitoring, system stats, DDC display dimming, screenshot/redaction/pinning/OCR, keep-awake, and hide-desktop-icons.
+2. **Pinpoint what is wearing out your SSD** — Goes beyond free space and SMART totals by attributing disk writes per minute to individual apps and processes, with temperature, estimated wear, trends, and alerts.
+3. **Smooth external display dimming down to 0%** — Hardware DDC/CI control on Apple Silicon (via vendored `m1ddc`) seamlessly transitioning into software dimming below 20%, with instant `⌃⌥⌘B` recovery.
+4. **Local-first and privacy-respecting** — Monitoring, SQLite history, and Vision OCR run entirely on-device with no account or telemetry. Redacted exports cannot be recovered by OCR or image viewers.
 
-### Build from source
+### Install & Build
 
-Use an Apple silicon Mac with macOS 15.2 or later, current Xcode Command Line Tools and Python 3. Screen capture requires macOS 15.2. Internal SSD health data depends on hardware and system access.
+Download `InchBar-1.0.0-arm64.dmg` from [Releases](https://github.com/Imxiaoxiong/inchbar/releases) (ad-hoc signed; right-click → Open or run `xattr -cr /Applications/InchBar.app` on first launch), or build from source on Apple Silicon (macOS 15.2+, Xcode Command Line Tools, Python 3):
 
-~~~bash
+```bash
 git clone https://github.com/Imxiaoxiong/inchbar.git
 cd inchbar
 bash check.sh
 bash build.sh
-codesign --verify --strict --deep build/InchBar.app
 open build/InchBar.app
-~~~
+```
 
-The build recreates the app bundle, compiles vendored m1ddc and signs locally with an ad-hoc signature. Override the default `io.github.imxiaoxiong.inchbar` identifier with `INCHBAR_BUNDLE_ID`. Set `INCHBAR_SIGN_IDENTITY` to use a signing identity from your keychain. Changes to either may require granting permissions again. The script does not notarize the app.
+Override the default identifier `io.github.imxiaoxiong.inchbar` with `INCHBAR_BUNDLE_ID`, or supply a keychain certificate with `INCHBAR_SIGN_IDENTITY`.
 
-### Optional CodexBarCLI
+<details>
+<summary><b>Optional add-on: AI quota monitoring (CodexBarCLI)</b></summary>
 
-Without the helper, the quota panel displays “未安装 CodexBarCLI” (CodexBarCLI is not installed). To enable quota monitoring, obtain a trusted [CodexBar](https://github.com/steipete/CodexBar/releases) 0.85.0 distribution. The build runs the helper to discover providers.
+Core features build and run with zero external dependencies. To enable AI quota tracking, place a trusted [CodexBar](https://github.com/steipete/CodexBar/releases) 0.85.0 helper (`CodexBarCLI`, `CodexBar_CodexBarCore.bundle/`, `THIRD_PARTY_NOTICES`, and `VERSION`) in `~/.local/opt/codexbar-cli/` (or set `CODEXBAR_CLI_DIR`) and rebuild with `bash build.sh`.
+</details>
 
-Place the executable `CodexBarCLI`, resource directory `CodexBar_CodexBarCore.bundle`, `THIRD_PARTY_NOTICES` and a `VERSION` file containing `0.85.0` or `v0.85.0` together in `~/.local/opt/codexbar-cli`. To use a different folder, rebuild with the following command.
+### Privacy & License
 
-~~~bash
-CODEXBAR_CLI_DIR="$HOME/Tools/codexbar-cli" bash build.sh
-~~~
-
-Choose providers under AI 中心 → 管理服务. Availability depends on provider support and existing sign-ins. The automated checks use fixtures and require no accounts.
-
-### Permissions and privacy
-
-- For screenshots, allow InchBar under System Settings → Privacy & Security → Screen & System Audio Recording. Relaunch if prompted. Notifications provide threshold alerts. The app requests login item registration on first launch. You can turn it off in settings.
-- Monitoring and OCR run locally. Minute samples may include process and project names. InchBar keeps up to 30 days of samples and 500 recent alerts in `~/Library/Application Support/InchBar/history.sqlite`. Process details can show open file paths. Scrolling capture writes temporary image strips.
-- Settings and quota history use local preferences. Builds with the CLI can import enabled CodexBar providers and contact those services with existing credentials. Redact accounts, paths and sensitive content before sharing screenshots or diagnostics.
-
-### License
-
-[MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+All monitoring data stays in `~/Library/Application Support/InchBar/history.sqlite` (up to 30 days / 500 alerts). Licensed under [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for `m1ddc` and optional `CodexBar` attributions.
